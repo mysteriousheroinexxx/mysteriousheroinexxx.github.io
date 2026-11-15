@@ -37,7 +37,7 @@ nav: "about"
 
 <p>10. I use void linux</p>
 
-<p>11. I use niri</p>
+<p>11. I use dwm</p>
 
 <p>12. I use neovim and kitty</p>
 

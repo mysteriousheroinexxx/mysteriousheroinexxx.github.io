@@ -77,3 +77,20 @@ In today’s world, everything I listed may be done using Abdominal intelligence
 # Why?
 
 I love `Morgan`.
+
+
+<script src="https://giscus.app/client.js"
+        data-repo="mysteriousheroinexxx/mysteriousheroinexxx.github.io"
+        data-repo-id="R_kgDOVbbe0w"
+        data-category="General"
+        data-category-id="DIC_kwDOVbbe084DJ7X2"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="cobalt"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+</script>

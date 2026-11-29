@@ -20,26 +20,34 @@ body {
 }
 
 /* ---------- Portrait: dark frame instead of white ---------- */
-.content .wiki-img-right {
+.content .wiki-img-right,
+.content .wiki-img-left,
+.content .wiki-img-center {
     background: var(--mantle);
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 6px;
     box-shadow: 0 0 24px rgba(70, 203, 247, 0.12);
 }
-.content .wiki-img-right img {
+.content .wiki-img-right img,
+.content .wiki-img-left img,
+.content .wiki-img-center img {
     display: block;
     width: 100%;
     height: auto;
     border-radius: 6px;
 }
-.content .wiki-img-right .caption {
+.content .wiki-img-right .caption,
+.content .wiki-img-left .caption,
+.content .wiki-img-center .caption {
     color: var(--subtext);
     font-size: 0.8rem;
     text-align: center;
     padding-top: 6px;
 }
-.content .wiki-img-right .caption b {
+.content .wiki-img-right .caption b,
+.content .wiki-img-left .caption b,
+.content .wiki-img-center .caption b {
     color: var(--ice);
 }
 
@@ -101,4 +109,66 @@ body {
         margin-left: max(16.5rem, calc((100vw - 900px) / 2));
         margin-right: 1.5rem;
     }
+}
+
+/* ---------- Callout boxes ---------- */
+.content .warning,
+.content .important,
+.content .informational {
+    border: 1px solid var(--line);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 1.25em 0;
+    color: var(--text);
+}
+
+.content .warning::before,
+.content .important::before,
+.content .informational::before {
+    display: block;
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+}
+
+.content .warning p:last-child,
+.content .important p:last-child,
+.content .informational p:last-child {
+    margin-bottom: 0;
+}
+
+/* Warning (yellow) */
+.content .warning {
+    background: rgba(250, 204, 21, 0.08);
+    border-color: rgba(250, 204, 21, 0.30);
+    border-left-color: #facc15;
+}
+.content .warning::before {
+    content: "WARNING";
+    color: #facc15;
+}
+
+/* Important (red) */
+.content .important {
+    background: rgba(255, 107, 129, 0.09);
+    border-color: rgba(255, 107, 129, 0.32);
+    border-left-color: var(--red);
+}
+.content .important::before {
+    content: "IMPORTANT";
+    color: var(--red);
+}
+
+/* Informational (green) */
+.content .informational {
+    background: rgba(74, 222, 128, 0.08);
+    border-color: rgba(74, 222, 128, 0.30);
+    border-left-color: #4ade80;
+}
+.content .informational::before {
+    content: "INFO";
+    color: #4ade80;
 }

@@ -1,0 +1,53 @@
+---
+title: "MORGAN: morganOS: 2. The first breath."
+heading: "MORGAN: morganOS: 2. The first breath."
+date: 2026-11-30
+---
+
+## Foreword
+
+So, you fancy yourself to be an OS dev — Welcome to the Morgan temple.
+
+First thing you should do is read this long list of warnings and get demotivated [os dev welcome page](https://wiki.osdev.org/Beginner_Mistakes).
+
+You are a `Persistent one` if you are still continuing after reading that page. But that is what we need persistence, there are lots of warning in that page but let that not crush you as the only `real requirement` is persistence. So be prepared for your amazing OS wizard journey.
+
+Every persistent journey needs a reason to exist. Mine is "To impress someone". What is yours ? Comment below.
+
+Now let us pray for her majesty blessing and start our journey.
+
+<div class="wiki-img-center">
+    <img src="https://files.catbox.moe/uaw0g0.jpg" height="300">
+    <div class="caption"><b>Morgan</b> — The Fairy Queen blessing be with us.</div>
+</div>
+
+---
+
+<div class="warning">
+This is not a polished tutorial series, I am learning OS dev as I am writing this blog. Since, making an OS is such lengthy task waiting for OS to finish before writing blog will do no good. Refer to the wiki as needed, treat wiki as an authorative source and please inform me of such contradictions.
+</div>
+
+## _start
+
+This OS series is being written in `zig` version `0.17.0`. Since zig changes their API pretty fast, I will recommend you to follow the series using that compiler itself.
+
+We will be writing a 64-bit kernel, using limine bootloader. We will not be writing our own bootloader. We will be developing this kernel on a Linux machine.
+
+Before we get into writing our own kernel, there are few concepts that 
+
+---
+<script src="https://giscus.app/client.js"
+        data-repo="mysteriousheroinexxx/mysteriousheroinexxx.github.io"
+        data-repo-id="R_kgDOVbbe0w"
+        data-category="General"
+        data-category-id="DIC_kwDOVbbe084DJ7X2"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="top"
+        data-theme="cobalt"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+</script>

@@ -165,7 +165,251 @@ We get the response of our framebuffer request, check it's not null, dereference
 If everything is good and all we run our draw function and draw our gradient.
 
 
-### To be continued
+### kernel/linker.ld
+This is the source code which will specify the format of the binary which will be produced. I will go through this quicly, as you really can't learn much until I go deep into internals of elf which I will do for a seperate post. If you can find that post read that first, will help you much here.
+
+Line: 1-11
+```lds
+OUTPUT_FORMAT(elf64-x86-64)
+
+ENTRY(kmain)
+
+PHDRS
+{
+    limine_requests PT_LOAD;
+    text PT_LOAD;
+    rodata PT_LOAD;
+    data PT_LOAD;
+}
+```
+
+We specify that we need an elf output for x86-64 arch. Set the initial entry point to be kmain. Set the program header layout.
+
+<div class="important">
+Zig language hardcodes the entry point of a program so the line "ENTRY(kmain)" does not do anything by itself, we are writing this for completeness shake so the script stays same incase you are following this in C or C++.
+</div>
+
+Line: 13-53
+```lds
+SECTIONS
+{
+    . = 0xffffffff80000000;
+    .limine_requests : {
+        KEEP(*(.limine_requests_start))
+        KEEP(*(.limine_requests))
+        KEEP(*(.limine_requests_end))
+    } :limine_requests
+
+    . = ALIGN(CONSTANT(MAXPAGESIZE));
+
+    .text : {
+        *(.text .text.*)
+    } :text
+
+    . = ALIGN(CONSTANT(MAXPAGESIZE));
+    
+    .rodata : {
+        *(.rodata .rodata.*)
+    } :rodata
+
+    .note.gnu.build-id : {
+        *(.note.gnu.build-id)
+    } :rodata
+
+    . = ALIGN(CONSTANT(MAXPAGESIZE));
+
+    .data : {
+        *(.data .data.*)
+    } :data
+
+    .bss : {
+        *(.bss .bss.*)
+        *(COMMON)
+    } :data
+
+    /DISCARD/ : {
+        *(.eh_frame*)
+        *(.note .note.*)
+    }
+}
+```
+
+First we jump to the higher half of the kernel, we do this because lower half is generally reserved for user space program and compilers spit out those address for the programs.
+
+Then we first put the `.limine_requests` section. You can see how in the section all the requests are gathered up, this is done like this `*()`, since these sections are referenced by an external program(limine bootloader) we put then in `KEEP()` so it's not garbage collected.(unreferenced sections can be deleted during dead code elimination cycle). `:limine_requests` link it to the header of name `limine_requests`
+
+Then we put an buffer of page size (4096 bytes for x86-64) between the sections. This is done because CPU enforces the RWX permission at page level rather than byte level so this keeps from permission mixup.
+
+Then we put the `.text` section which contains all the instructions to be executed, `.rodata` for constants, `.note` for compiler to put unique hashes to identify that particular build, `.data` for all the global mutables as well as static vars which are non-zero intialized and `.bss` stores all the zero initialized variables.`/DISCARD/` directive makes it so linker drops those sections.
+
+### build.zig
+So this one is slightly tricky as I am still searching for some answers but let me show you.
+
+Line: 1-20
+```zig
+const std = @import("std");
+
+pub fn build(b: *std.Build) void {
+    const optimize = b.standardOptimizeOption(.{});
+
+    const target = b.resolveTargetQuery(.{
+        .cpu_arch = .x86_64,
+        .os_tag = .freestanding,
+        .abi = .none,
+
+        .cpu_features_add = std.Target.x86.featureSet(&.{
+            .sse,
+            .sse2,
+        }),
+
+        .cpu_features_sub = std.Target.x86.featureSet(&.{
+            .avx,
+            .avx2,
+        }),
+    });
+```
+
+First three line are standard thing, now remember the *Triple Target* we had talked about ? We specify those here.
+Our target architecture is `x86-64`, there is no OS for us as we are writing it right now, haha, so it's `freestanding` and at last the ABI which we right now have none.(For example UNIX like system follows system V abi). 
+
+Now here comes some problem, you see it's advised to remove all the SIMD and hardware floating number feature in initialized phase of kernel development but here is the zig quirk. You have to have sse and sse2 enabled as disabling breaks the ABI with `compiler_rt`, similarly you can't enable `.soft_float` as that too breaks the ABI with `compiler_rt`, so uh yea it's language fault or maybe I haven't found the `correct way` yet.
+
+Now it would have been a massive headache if we were on GRUB bootloader as executing SSE instructions before we make our kernel ready for it triggers `invalid opcode` and crashes our kernel. Thankfully limine enables `SSE` for us.
+
+We for now disbale what SIMD features we can, which being *avx* and *avx2*.
+
+Line: 22-27
+```zig
+    const translate = b.addTranslateC(.{
+        .root_source_file = b.path("kernel/limine/limine.h"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = false,
+    });
+```
+zig 0.17.0 has removed the cImport so this is how you link to C headers. By default they try to link to libc but there is no libc for freestanding so we remove it.
+
+You can download the limine.h like this
+
+`curl -O https://raw.githubusercontent.com/Limine-Bootloader/limine-protocol/refs/heads/trunk/include/limine.h`
+
+Line: 29-43
+```zig
+    const kernel = b.addExecutable(.{
+        // zig fmt: off
+        .name = "morgan.elf",
+        .root_module = b.createModule(.{ .root_source_file = b.path("kernel/main.zig"),
+        .target = target, 
+        .optimize = optimize, 
+        .code_model = .kernel, 
+        .imports = &.{
+            .{ .name = "c", .module = translate.createModule() },
+        } }),
+
+        .use_llvm = true,
+        .use_lld = true,
+    });
+    // zig fmt: on
+```
+Standard stuff.
+
+Line: 45-49
+```zig
+    kernel.setLinkerScript(b.path("kernel/linker.ld"));
+
+    kernel.entry = .{ .symbol_name = "kmain" };
+
+    b.installArtifact(kernel);
+```
+
+We setup the linker script, now remember what is said about zig hardcoding executable entrypoint ? Yes, that entry point is `_start` for linux and freestanding software. Here we manually change that to `kmain`. You can ofc also change the kmain function in main.zig to _start, doesn't really matter, I just like `kmain` more.
+
+We then save the executable.
+
+Line: 51-60
+```zig
+    const make_iso = b.addSystemCommand(&.{
+        "sh",
+        "scripts/make_iso.sh",
+    });
+
+    make_iso.step.dependOn(b.getInstallStep());
+
+    const iso_step = b.step("iso", "Build bootable ISO");
+    iso_step.dependOn(&make_iso.step);
+}
+```
+
+We have a script `make_iso.sh` which makes the iso file for us. This is just that written.
+
+### limine.conf
+
+```conf
+timeout: 5
+
+/morganOS
+    protocol: limine
+    path: boot():/boot/morgan.elf
+```
+
+Just the limine configuration file. Pretty self-explanatory
+
+
+### scripts/make_iso.sh
+```bash
+#!/bin/sh
+set -eu
+
+# Download Limine
+curl -fL -o limine-binary.tar.gz \
+    https://github.com/Limine-Bootloader/Limine/releases/latest/download/limine-binary.tar.gz
+
+# Extract and build
+rm -rf limine-binary
+tar -xzf limine-binary.tar.gz
+make -C limine-binary
+
+# Prepare ISO directory
+rm -rf iso_root
+
+mkdir -p iso_root/boot/limine
+mkdir -p iso_root/EFI/BOOT
+
+# Copy kernel
+cp zig-out/bin/morgan.elf iso_root/boot/
+
+# Copy Limine files
+cp limine.conf \
+   limine-binary/limine-bios.sys \
+   limine-binary/limine-bios-cd.bin \
+   limine-binary/limine-uefi-cd.bin \
+   iso_root/boot/limine/
+
+# Copy EFI executables
+cp limine-binary/BOOTX64.EFI \
+   limine-binary/BOOTIA32.EFI \
+   iso_root/EFI/BOOT/
+
+# Generate ISO
+xorriso -as mkisofs -R -r -J \
+    -b boot/limine/limine-bios-cd.bin \
+    -no-emul-boot -boot-load-size 4 -boot-info-table \
+    -hfsplus -apm-block-size 2048 \
+    --efi-boot boot/limine/limine-uefi-cd.bin \
+    -efi-boot-part --efi-boot-image \
+    --protective-msdos-label \
+    iso_root -o image.iso
+
+# Install BIOS stages
+./limine-binary/limine bios-install image.iso
+```
+This is the bash script which is gonna make iso for us. I have commented it for you, should be easy to follow. If don't get it ask in comments.
+
+## AND THAT IS IT.
+
+Enjoy your first milestone in OS development, hahah you should be happy right now. I am sure you may be confused about some part, so google it, think about it if still don't understand it, either ask in comment or join my discord server by pressing in community button.
+
+Thank you, may blessing of her majesty be with you.
 
 ---
 <script src="https://giscus.app/client.js"

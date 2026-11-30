@@ -405,6 +405,24 @@ xorriso -as mkisofs -R -r -J \
 ```
 This is the bash script which is gonna make iso for us. I have commented it for you, should be easy to follow. If don't get it ask in comments.
 
+### How to run it ?
+
+Compile it `zig build iso`. This should produce image.iso for you to run on qemu.
+
+Here is the qemu command I am using
+
+``` bash
+qemu-system-x86_64 \
+    -m 1G \
+    -serial stdio \
+    -cdrom image.iso \
+    -boot d
+```
+
+<div class="informational">
+If your cursor is stuck in qemu, try pressing C-M-g to free your cursor.
+</div>
+
 ## AND THAT IS IT.
 
 Enjoy your first milestone in OS development, hahah you should be happy right now. I am sure you may be confused about some part, so google it, think about it if still don't understand it, either ask in comment or join my discord server by pressing in community button.

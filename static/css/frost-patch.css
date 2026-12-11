@@ -172,3 +172,267 @@ body {
     content: "INFO";
     color: #4ade80;
 }
+
+/* ---------- Threads directory & thread pages ---------- */
+.threads-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+    padding: 14px 16px;
+    background: var(--mantle);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.threads-search-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.threads-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    color: var(--text);
+    background: var(--crust);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.threads-search-input::placeholder {
+    color: var(--overlay);
+}
+
+.threads-search-input:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 2px rgba(70, 203, 247, 0.18);
+}
+
+.threads-reset-btn,
+.tag-chip,
+.tag-badge,
+.sort-btn {
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: bold;
+    letter-spacing: 0.03em;
+    color: var(--ice);
+    background: var(--surface0);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.threads-reset-btn:hover,
+.tag-chip:hover,
+.tag-badge:hover,
+.sort-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+}
+
+.tag-chip[aria-pressed="true"],
+.tag-badge[aria-pressed="true"],
+.sort-btn[aria-pressed="true"] {
+    background: var(--cyan);
+    color: var(--crust);
+    border-color: var(--cyan);
+}
+
+.threads-reset-btn {
+    color: var(--orange);
+    border-color: rgba(255, 154, 60, 0.4);
+}
+
+.threads-reset-btn:hover {
+    background: var(--orange);
+    color: var(--crust);
+    border-color: var(--orange);
+}
+
+.threads-tag-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.threads-status {
+    margin-bottom: 0;
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    color: var(--subtext);
+}
+
+.threads-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.thread-card {
+    padding: 16px 18px;
+    background: var(--mantle);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.thread-card:hover {
+    border-color: rgba(70, 203, 247, 0.55);
+}
+
+.thread-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.thread-card-header h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.thread-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.thread-detail-tags {
+    margin-bottom: 1rem;
+}
+
+.content a.tag-badge {
+    color: var(--ice);
+    text-decoration: none;
+}
+
+.content a.tag-badge:hover {
+    color: var(--cyan);
+    text-decoration: none;
+}
+
+.thread-desc {
+    margin: 0.5rem 0 0.45rem;
+    color: var(--subtext);
+}
+
+.thread-meta {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--overlay);
+}
+
+.thread-matches {
+    margin: 0.8rem 0 0;
+    padding-left: 1.25rem;
+    border-top: 1px dashed var(--line);
+    padding-top: 0.7rem;
+}
+
+.thread-matches li {
+    margin-bottom: 0.3rem;
+    font-size: 0.92rem;
+}
+
+.thread-match-date {
+    color: var(--overlay);
+    font-size: 0.82rem;
+}
+
+.threads-empty {
+    padding: 18px;
+    text-align: center;
+    color: var(--subtext);
+    background: var(--mantle);
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+}
+
+.thread-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.75rem;
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.84rem;
+    color: var(--overlay);
+}
+
+.thread-breadcrumb a {
+    text-decoration: none;
+}
+
+.thread-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 1rem;
+}
+
+.thread-sort-group {
+    display: flex;
+    gap: 6px;
+}
+
+.thread-entry h2 {
+    margin-top: 0;
+    margin-bottom: 0.25rem;
+}
+
+.thread-pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+}
+
+.thread-pager-prev,
+.thread-pager-next {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 48%;
+}
+
+.thread-pager-next {
+    margin-left: auto;
+    text-align: right;
+}
+
+.thread-pager-label {
+    font-family: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--overlay);
+}
+
+@media (max-width: 800px) {
+    .threads-search-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .thread-pager-prev,
+    .thread-pager-next {
+        max-width: 100%;
+    }
+}

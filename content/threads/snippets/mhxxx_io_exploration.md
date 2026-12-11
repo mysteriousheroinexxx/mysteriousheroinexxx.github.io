@@ -2,6 +2,8 @@
 title: "Exploring Stdout Behavior in Zig 0.17.0: Why `>>` Overwrites Your File"
 heading: "Exploring Stdout Behavior in Zig 0.17.0: Why `>>` Overwrites Your File"
 date: 2026-10-29
+aliases:
+  - "/blogs/mhxxx_io_exploration.html"
 ---
 
 ## The problem

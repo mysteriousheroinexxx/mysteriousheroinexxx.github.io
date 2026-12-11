@@ -4,5 +4,5 @@
             <a href="{{ "links.html" | relURL }}"{{ if eq .Params.nav "links" }} aria-current="page"{{ end }}>Links</a>
             <a href="{{ "social.html" | relURL }}"{{ if eq .Params.nav "social" }} aria-current="page"{{ end }}>Contact me</a>
             <a href="{{ "projects.html" | relURL }}"{{ if eq .Params.nav "projects" }} aria-current="page"{{ end }}>Projects</a>
-            <a href="{{ "blogs.html" | relURL }}"{{ if eq .Params.nav "blogs" }} aria-current="page"{{ end }}>Blogs</a>
+            <a href="{{ "threads.html" | relURL }}"{{ if or (eq .Params.nav "threads") (eq .Section "threads") }} aria-current="page"{{ end }}>Threads</a>
         </nav>

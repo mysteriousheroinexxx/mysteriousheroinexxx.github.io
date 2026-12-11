@@ -2,6 +2,8 @@
 title: "MORGAN: 1. What, Why ?"
 heading: "MORGAN: 1. What, Why ?"
 date: 2026-11-15
+aliases:
+  - "/blogs/morgan-1.html"
 ---
 
 # What?

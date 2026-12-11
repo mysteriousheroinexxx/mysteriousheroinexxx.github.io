@@ -2,6 +2,8 @@
 title: "MORGAN: morganOS: 2. The first breath."
 heading: "MORGAN: morganOS: 2. The first breath."
 date: 2026-11-30
+aliases:
+  - "/blogs/morgan-2.html"
 ---
 
 ## Foreword
@@ -277,6 +279,10 @@ Now here comes some problem, you see it's advised to remove all the SIMD and har
 Now it would have been a massive headache if we were on GRUB bootloader as executing SSE instructions before we make our kernel ready for it triggers `invalid opcode` and crashes our kernel. Thankfully limine enables `SSE` for us.
 
 We for now disbale what SIMD features we can, which being *avx* and *avx2*.
+
+<div class="warning">
+Yes this is a hack, I am aware of it. We will have cpu support this thing as soon as possible. Please don't execute me.
+</div>
 
 Line: 22-27
 ```zig

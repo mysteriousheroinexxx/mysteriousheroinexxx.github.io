@@ -1,0 +1,194 @@
+{{ define "main" }}
+<div class="content">
+    {{ if eq .CurrentSection .FirstSection }}
+        {{/* ---------- Top-level Threads Directory (/threads.html) ---------- */}}
+        {{ $allTags := slice }}
+        {{ $threadsIndex := slice }}
+        {{ $threads := .Sections.ByWeight }}
+
+        {{ range $threads }}
+            {{ $tTags := slice }}
+            {{ range (.Params.tags | default slice) }}
+                {{ $tag := upper (string .) }}
+                {{ if not (in $tTags $tag) }}
+                    {{ $tTags = $tTags | append $tag }}
+                {{ end }}
+                {{ if not (in $allTags $tag) }}
+                    {{ $allTags = $allTags | append $tag }}
+                {{ end }}
+            {{ end }}
+
+            {{ $entriesData := slice }}
+            {{ range .RegularPages.ByDate.Reverse }}
+                {{ $eTags := slice }}
+                {{ range (.Params.tags | default slice) }}
+                    {{ $eTags = $eTags | append (upper (string .)) }}
+                {{ end }}
+                {{ $headings := slice }}
+                {{ range .Fragments.HeadingsMap }}
+                    {{ if .Title }}
+                        {{ $headings = $headings | append (.Title | plainify) }}
+                    {{ end }}
+                {{ end }}
+                {{ $eDate := "" }}
+                {{ if not .Date.IsZero }}
+                    {{ $eDate = .Date.Format "2006-01-02" }}
+                {{ end }}
+                {{ $entriesData = $entriesData | append (dict
+                    "title" (.Params.heading | default .Title)
+                    "url" .RelPermalink
+                    "date" $eDate
+                    "description" (.Description | default (.Params.description | default ""))
+                    "tags" $eTags
+                    "headings" $headings
+                ) }}
+            {{ end }}
+
+            {{ $threadsIndex = $threadsIndex | append (dict
+                "title" (.Params.heading | default .Title)
+                "url" .RelPermalink
+                "description" (.Description | default (.Params.description | default ""))
+                "tags" $tTags
+                "entries" $entriesData
+            ) }}
+        {{ end }}
+        {{ $allTags = sort $allTags }}
+
+        <div class="content-title">
+            <h1>{{ .Params.heading | default .Title }}</h1>
+        </div>
+
+        <div class="wiki-section">
+            {{ .Content }}
+
+            <div class="threads-controls" id="threads-controls">
+                <div class="threads-search-row">
+                    <input
+                        type="search"
+                        id="threads-search"
+                        class="threads-search-input"
+                        placeholder="Search threads, tags, entry titles, or headings..."
+                        aria-label="Search threads and entries"
+                        autocomplete="off"
+                    >
+                    <button type="button" id="threads-reset" class="threads-reset-btn" hidden>Reset</button>
+                </div>
+
+                {{ if gt (len $allTags) 0 }}
+                <div class="threads-tag-bar" role="group" aria-label="Filter threads by tag">
+                    <button type="button" class="tag-chip" data-tag="" aria-pressed="true">ALL</button>
+                    {{ range $allTags }}
+                    <button type="button" class="tag-chip" data-tag="{{ . }}" aria-pressed="false">[{{ . }}]</button>
+                    {{ end }}
+                </div>
+                {{ end }}
+
+                <p class="threads-status" id="threads-status" aria-live="polite">
+                    Showing {{ len $threads }} {{ if eq (len $threads) 1 }}thread{{ else }}threads{{ end }}
+                </p>
+            </div>
+
+            <div class="threads-list" id="threads-list">
+                {{ range $threads }}
+                    {{ $tTags := slice }}
+                    {{ range (.Params.tags | default slice) }}
+                        {{ $tag := upper (string .) }}
+                        {{ if not (in $tTags $tag) }}
+                            {{ $tTags = $tTags | append $tag }}
+                        {{ end }}
+                    {{ end }}
+                    {{ $entries := .RegularPages.ByDate.Reverse }}
+                    {{ $latestDate := "" }}
+                    {{ if gt (len $entries) 0 }}
+                        {{ $latest := index $entries 0 }}
+                        {{ if not $latest.Date.IsZero }}
+                            {{ $latestDate = $latest.Date.Format "2006-01-02" }}
+                        {{ end }}
+                    {{ end }}
+
+                <article class="thread-card" data-thread-url="{{ .RelPermalink }}" data-tags="{{ delimit $tTags "," }}">
+                    <div class="thread-card-header">
+                        <h2><a href="{{ .RelPermalink }}">{{ .Params.heading | default .Title }}</a></h2>
+                        {{ if gt (len $tTags) 0 }}
+                        <div class="thread-tags">
+                            {{ range $tTags }}
+                            <button type="button" class="tag-badge" data-tag="{{ . }}" aria-pressed="false">[{{ . }}]</button>
+                            {{ end }}
+                        </div>
+                        {{ end }}
+                    </div>
+                    {{ with (.Description | default .Params.description) }}
+                    <p class="thread-desc">{{ . }}</p>
+                    {{ end }}
+                    <p class="thread-meta">
+                        {{ len $entries }} {{ if eq (len $entries) 1 }}entry{{ else }}entries{{ end }}{{ if $latestDate }} · updated {{ $latestDate }}{{ end }}
+                    </p>
+                    <ul class="thread-matches" hidden></ul>
+                </article>
+                {{ end }}
+            </div>
+
+            <p class="threads-empty" id="threads-empty" hidden>
+                No threads or entries match your current filter.
+            </p>
+        </div>
+
+        <script type="application/json" id="threads-index">{{ $threadsIndex | jsonify | safeJS }}</script>
+        <script src="{{ "js/threads.js" | relURL }}" defer></script>
+
+    {{ else }}
+        {{/* ---------- Individual Thread View (/threads/<thread>.html) ---------- */}}
+        {{ $defaultOrder := lower (.Params.order | default "desc") }}
+        {{ $pages := .RegularPages.ByDate }}
+        {{ if ne $defaultOrder "asc" }}
+            {{ $defaultOrder = "desc" }}
+            {{ $pages = $pages.Reverse }}
+        {{ end }}
+
+        <nav class="thread-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ .FirstSection.RelPermalink }}">← All Threads</a>
+        </nav>
+
+        <div class="content-title">
+            <h1>{{ .Params.heading | default .Title }}</h1>
+        </div>
+
+        <div class="wiki-section">
+            {{ with (.Description | default .Params.description) }}
+            <p class="thread-desc">{{ . }}</p>
+            {{ end }}
+
+            {{ with .Params.tags }}
+            <div class="thread-tags thread-detail-tags">
+                {{ range . }}
+                {{ $tag := upper (string .) }}
+                <a class="tag-badge" href="{{ $.FirstSection.RelPermalink }}?tag={{ $tag | urlquery }}">[{{ $tag }}]</a>
+                {{ end }}
+            </div>
+            {{ end }}
+
+            {{ .Content }}
+
+            <div class="thread-toolbar">
+                <span class="thread-meta">{{ len $pages }} {{ if eq (len $pages) 1 }}entry{{ else }}entries{{ end }}</span>
+                <div class="thread-sort-group" role="group" aria-label="Sort entries">
+                    <button type="button" class="sort-btn" data-sort="asc" aria-pressed="{{ if eq $defaultOrder "asc" }}true{{ else }}false{{ end }}">Oldest first</button>
+                    <button type="button" class="sort-btn" data-sort="desc" aria-pressed="{{ if eq $defaultOrder "desc" }}true{{ else }}false{{ end }}">Newest first</button>
+                </div>
+            </div>
+
+            <div class="thread-entries" id="thread-entries" data-order="{{ $defaultOrder }}">
+                {{ range $idx, $page := $pages }}
+                <article class="thread-entry" data-date="{{ if not $page.Date.IsZero }}{{ $page.Date.Unix }}{{ else }}0{{ end }}" data-index="{{ $idx }}">
+                    <hr>
+                    <h2><a href="{{ $page.RelPermalink }}">{{ $page.Params.heading | default $page.Title }}</a></h2>
+                    <p class="thread-meta">{{ if not $page.Date.IsZero }}<i>{{ $page.Date.Format "2006-01-02" }}</i> · {{ end }}{{ $page.ReadingTime }} min read</p>
+                </article>
+                {{ end }}
+            </div>
+        </div>
+
+        <script src="{{ "js/threads.js" | relURL }}" defer></script>
+    {{ end }}
+</div>
+{{ end }}

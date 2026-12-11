@@ -1,3 +1,55 @@
 {{ define "main" }}
+{{ if and (eq .Section "threads") (ne .CurrentSection .FirstSection) }}
+    {{ $siblings := .CurrentSection.RegularPages.ByDate }}
+    {{ if ne (.CurrentSection.Params.order | default "desc" | lower) "asc" }}
+        {{ $siblings = $siblings.Reverse }}
+    {{ end }}
+    {{ $prev := false }}
+    {{ $next := false }}
+    {{ range $i, $p := $siblings }}
+        {{ if eq $p.RelPermalink $.RelPermalink }}
+            {{ if gt $i 0 }}
+                {{ $prev = index $siblings (sub $i 1) }}
+            {{ end }}
+            {{ if lt (add $i 1) (len $siblings) }}
+                {{ $next = index $siblings (add $i 1) }}
+            {{ end }}
+        {{ end }}
+    {{ end }}
+    <div class="content">
+        <nav class="thread-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ .FirstSection.RelPermalink }}">Threads</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ .CurrentSection.RelPermalink }}">{{ .CurrentSection.Params.heading | default .CurrentSection.Title }}</a>
+        </nav>
+
+        <div class="content-title">
+            <h1>{{ .Params.heading | default .Title }}</h1>
+            <p class="thread-meta">{{ if not .Date.IsZero }}<i>{{ .Date.Format "2006-01-02" }}</i> · {{ end }}{{ .ReadingTime }} min read</p>
+        </div>
+
+        <div class="wiki-section">
+            {{ .Content }}
+        </div>
+
+        {{ if or $prev $next }}
+        <nav class="thread-pager" aria-label="Thread navigation">
+            <div class="thread-pager-prev">
+                {{ with $prev }}
+                <span class="thread-pager-label">Previous</span>
+                <a href="{{ .RelPermalink }}">← {{ .Params.heading | default .Title }}</a>
+                {{ end }}
+            </div>
+            <div class="thread-pager-next">
+                {{ with $next }}
+                <span class="thread-pager-label">Next</span>
+                <a href="{{ .RelPermalink }}">{{ .Params.heading | default .Title }} →</a>
+                {{ end }}
+            </div>
+        </nav>
+        {{ end }}
+    </div>
+{{ else }}
 {{ partial "page-body.html" . }}
+{{ end }}
 {{ end }}

@@ -26,7 +26,7 @@ Now let us pray for her majesty blessing and start our journey.
 ---
 
 <div class="warning">
-This is not a polished tutorial series, I am learning OS dev as I am writing this blog. Since, making an OS is such lengthy task waiting for OS to finish before writing blog will do no good. Refer to the wiki as needed, treat wiki as an authorative source and please inform me of such contradictions.
+This is not a polished tutorial series, I am learning OS dev as I am writing this blog. Since, making an OS is such lengthy task waiting for OS to finish before writing blog will do no good. Refer to the wiki as needed, treat wiki as an authoritative source and please inform me of such contradictions.
 </div>
 
 ## _start
@@ -118,13 +118,13 @@ fn hcf() noreturn {
 
 Here in `fb_pattern` we first get the address of the memory location representing our framebuffer. If not found we raise unreachable as this should not happen normally.
 
-We then convert the address into a pointer to 32-bit integers after aligining it to u32. It's volatile so that memory access actually happen.
+We then convert the address into a pointer to 32-bit integers after aligning it to u32. It's volatile so that memory access actually happen.
 
 We then iterate over row and column, scale the x and y to be between 0-255(8 bit) and then divide the pitch(number of bytes in row) with byte size of a pixel(4) to get the number of pixels in a row. Some math formula have us treat the matrix as 1d array and put a gradient of green and blue.
 
 You can play around by making different gradient here.
 
-`hcf` is an infinte loop with `htl` instruction which stops the program from further execution.
+`hcf` is an infinite loop with `hlt` instruction which stops the program from further execution.
 
 Line: 48-75
 ```zig
@@ -160,15 +160,15 @@ export fn kmain() callconv(.c) noreturn {
 
 Here comes our kmain, we make it globally visible during link time, calling convention will be of c style (using callconv). The function will not be returning anything hence `noreturn`.
 
-If limine supports the requested revsion base it overwrites it with 0. We confirm it's 0(otherwise hang).
+If limine supports the requested revision base it overwrites it with 0. We confirm it's 0(otherwise hang).
 
-We get the response of our framebuffer request, check it's not null, dereferences it confirm there is a monitor attatched. Iterate over the number of display we have, get the address of the display framebuffer, confirm that it's LIMINE_FRAMBUFFER_RGB by checking if the memory_model is 1 and then confirming that framebuffer is 4byte(32bit) per pixel(bpp).
+We get the response of our framebuffer request, check it's not null, dereferences it confirm there is a monitor attached. Iterate over the number of display we have, get the address of the display framebuffer, confirm that it's LIMINE_FRAMEBUFFER_RGB by checking if the memory_model is 1 and then confirming that framebuffer is 4byte(32bit) per pixel(bpp).
 
 If everything is good and all we run our draw function and draw our gradient.
 
 
 ### kernel/linker.ld
-This is the source code which will specify the format of the binary which will be produced. I will go through this quicly, as you really can't learn much until I go deep into internals of elf which I will do for a seperate post. If you can find that post read that first, will help you much here.
+This is the source code which will specify the format of the binary which will be produced. I will go through this quickly, as you really can't learn much until I go deep into internals of elf which I will do for a separate post. If you can find that post read that first, will help you much here.
 
 Line: 1-11
 ```lds
@@ -188,7 +188,7 @@ PHDRS
 We specify that we need an elf output for x86-64 arch. Set the initial entry point to be kmain. Set the program header layout.
 
 <div class="important">
-Zig language hardcodes the entry point of a program so the line "ENTRY(kmain)" does not do anything by itself, we are writing this for completeness shake so the script stays same incase you are following this in C or C++.
+Zig language hardcodes the entry point of a program so the line "ENTRY(kmain)" does not do anything by itself, we are writing this for completeness sake so the script stays same in case you are following this in C or C++.
 </div>
 
 Line: 13-53
@@ -240,9 +240,9 @@ First we jump to the higher half of the kernel, we do this because lower half is
 
 Then we first put the `.limine_requests` section. You can see how in the section all the requests are gathered up, this is done like this `*()`, since these sections are referenced by an external program(limine bootloader) we put then in `KEEP()` so it's not garbage collected.(unreferenced sections can be deleted during dead code elimination cycle). `:limine_requests` link it to the header of name `limine_requests`
 
-Then we put an buffer of page size (4096 bytes for x86-64) between the sections. This is done because CPU enforces the RWX permission at page level rather than byte level so this keeps from permission mixup.
+Then we put an buffer of page size (CONSTANT(MAXPAGESIZE)) between the sections. This is done because CPU enforces the RWX permission at page level rather than byte level so this keeps from permission mixup.
 
-Then we put the `.text` section which contains all the instructions to be executed, `.rodata` for constants, `.note` for compiler to put unique hashes to identify that particular build, `.data` for all the global mutables as well as static vars which are non-zero intialized and `.bss` stores all the zero initialized variables.`/DISCARD/` directive makes it so linker drops those sections.
+Then we put the `.text` section which contains all the instructions to be executed, `.rodata` for constants, `.note` for compiler to put unique hashes to identify that particular build, `.data` for all the global mutables as well as static vars which are non-zero initialized and `.bss` stores all the zero initialized variables.`/DISCARD/` directive makes it so linker drops those sections.
 
 ### build.zig
 So this one is slightly tricky as I am still searching for some answers but let me show you.
@@ -276,9 +276,9 @@ Our target architecture is `x86-64`, there is no OS for us as we are writing it 
 
 Now here comes some problem, you see it's advised to remove all the SIMD and hardware floating number feature in initialized phase of kernel development but here is the zig quirk. You have to have sse and sse2 enabled as disabling breaks the ABI with `compiler_rt`, similarly you can't enable `.soft_float` as that too breaks the ABI with `compiler_rt`, so uh yea it's language fault or maybe I haven't found the `correct way` yet.
 
-Now it would have been a massive headache if we were on GRUB bootloader as executing SSE instructions before we make our kernel ready for it triggers `invalid opcode` and crashes our kernel. Thankfully limine enables `SSE` for us.
+Now it would have been a massive headache if we were on GRUB bootloader as executing SSE instructions before we make our kernel ready for it triggers `invalid opcode` and crashes our kernel. For now we can work by just enabling sse.
 
-We for now disbale what SIMD features we can, which being *avx* and *avx2*.
+We for now disable what SIMD features we can, which being *avx* and *avx2*.
 
 <div class="warning">
 Yes this is a hack, I am aware of it. We will have cpu support this thing as soon as possible. Please don't execute me.

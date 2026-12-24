@@ -8,7 +8,7 @@ date: 2026-12-24
 
 Howdy, how is day going ladies and ladies with dick. Today we are gonna tackle the baby infra of any good OS, interrupts.
 
-Let's pray for her majesty and begin.
+Let's pray to her majesty and begin.
 
 <div class="wiki-img-center">
     <img src="https://files.catbox.moe/uaw0g0.jpg" height="300">
@@ -23,20 +23,20 @@ So, first of all what is the layout of the kernel directory.
 ```
 .
 ├── arch
-│   └── x86_64
-│       ├── gdt.s
-│       ├── gdt.zig
-│       ├── idt.s
-│       └── idt.zig
+│   └── x86_64
+│       ├── gdt.s
+│       ├── gdt.zig
+│       ├── idt.s
+│       └── idt.zig
 ├── c.h
 ├── entry.s
 ├── lib
-│   └── console
-│       ├── console.zig
-│       └── fonts
-│           └── font8x16.zig
+│   └── console
+│       ├── console.zig
+│       └── fonts
+│           └── font8x16.zig
 ├── limine
-│   └── limine.h
+│   └── limine.h
 ├── linker.ld
 └── main.zig
 ```
@@ -80,7 +80,7 @@ The taste of what we will achieve today, we initialize our GDT and IDT and manua
 
 I would highly recommend you to check out this page to get that sweet sweet theory down — [page](!https://wiki.osdev.org/Global_Descriptor_Table)
 
-Incase you didn't here is some rundown.
+In case you didn't here is some rundown.
 
 In the pre-historic era, memory protection and addressing memory bigger than the address bus as any right of addressing(get the pun and laugh) people came up with a clever trick of dividing memory in segments, now to keep track of stuff putted in each segment we needed a table which kept track of all the program incase anyone is being naughty.
 
@@ -88,7 +88,7 @@ In the pre-historic era, memory protection and addressing memory bigger than the
 
 Starting over.
 
-Due to some constraints such as addressing a memory larger than the capacity of address bus, we divided memory into multiple segments. This thing is called segmentation. It was introduced with 8086 processor. Segmentation also came with added benifit of better security, better multiprocessing and other neat stuff.
+Due to some constraints such as addressing a memory larger than the capacity of address bus, we divided memory into multiple segments. This thing is called segmentation. It was introduced with 8086 processor. Segmentation also came with added benefit of better security, better multiprocessing and other neat stuff.
 
 The memory was divided into code segment, data segment, stack segment and extra segment. In cpu they are kept track by the registers cs, ds, ss and es. 
 
@@ -106,7 +106,7 @@ Now to keep track of where CS starts or DS starts we need a table which keeps tr
     <div class="caption"><b>Memory Segments</b> — The way it used to be.</div>
 </div>
 
-While segmentation is not used to enforce isolation and other stuff it's still used to keep track of privelage level.
+While segmentation is not used to enforce isolation and other stuff it's still used to keep track of privilege level.
 
 so we gotta have gdt.
 
@@ -197,7 +197,7 @@ An example of how this works
 ```zig
 setGDTEntry(1, 0x9A, 0xA, 0, 0); // Kernel CS descriptor
 ```
-This describes the code segement of the kernel
+This describes the code segment of the kernel
 It's index is 1 in gdt, 
 
 <div class="wiki-img-left">
@@ -283,7 +283,9 @@ fn setTSSEntry(idx: u8) void {
     tss_entry.ist[0] = @intFromPtr(&double_fault_stack) + double_fault_stack.len;
 }
 ```
-Boring function which fills the tss.
+This is where the TSS gets hooked into the GDT. In long mode the TSS descriptor is 16 bytes, twice the normal size, because it has to hold a full 64-bit address. So it takes two slots: entry 5 gets the usual fields with access byte 0x89 (present, ring 0, available 64-bit TSS), and entry 6 holds the upper 32 bits of the base.
+
+Then we fill in the stacks. rsp[0] is the stack the CPU switches to when an interrupt arrives from ring 3, and ist[0] (IST1 to the CPU) is the one reserved for double faults, so we still have a good stack even if the kernel's own is broken. Stacks grow downwards, so both point to the end of their arrays.
 
 ### kernel/arch/x86_64/gdt.s
 
@@ -328,13 +330,13 @@ gdt_flush uses lgdt to load the gdtr we made.
 
 Since segments are still using previous gdtr we reload it.
 
-MOV cs, <whatever> is illeagl as cs modifies how the next instruction is interpreted.
+MOV cs, <whatever> is illegal as cs modifies how the next instruction is interpreted.
 
 The only way to refresh the CS is to do far jump or far return.
 
 here we are using retfq, far return. what it does is, it pops rip then it pops cs. and that is how we reload the cs.
 
-Now since RIP is set to address of `.reload_cs` here we just use mov ops to reset the ds, ss, es and gs,gs.
+Now since RIP is set to address of `.reload_cs` here we just use mov ops to reset the ds, ss, es and fs, gs.
 
 `tss_flush` then just uses ltr to load the 5th entry of gdt as tss.
 
@@ -343,7 +345,7 @@ AND YOUR GDT IS WORKING.
 ## We will now work on Interrupts.
 
 ### kernel/arch/x86_64/idt.zig
-So IDT is interrupt descriptor table which contains the well interrupt descriptors. Interrupt descriptors constains the address of the Interrupt service routine which handles that interrupt.
+So IDT is interrupt descriptor table which contains the well interrupt descriptors. Interrupt descriptors contains the address of the Interrupt service routine which handles that interrupt.
 
 Some theory
 
@@ -358,10 +360,10 @@ The entries of IDT are called interrupt vectors, there can be 256 vectors, anyth
 
 <div class="wiki-img-center wiki-img-wide">
     <img src="assets/ID.png">
-    <div class="caption"><b>Interrupt descirptor</b> — Interrupt descirptor.</div>
+    <div class="caption"><b>Interrupt descriptor</b> — Interrupt descriptor.</div>
 </div>
 
-There can be two types of gate in interrupt descriptor, interrupt gate or trap gate. Interrupt gate clears the IF(interrupt flag) from rlfags. trap gate type interrupts doesn't.
+There can be two types of gate in interrupt descriptor, interrupt gate or trap gate. Interrupt gate clears the IF(interrupt flag) from rflags. trap gate type interrupts doesn't.
 
 All the vectors below 32 are reserved for hardware exception. Anything above that can be mapped by us.
 
@@ -462,7 +464,7 @@ We set the ISR of ID. Vector 8 is handled differently because it's a double faul
 
 ### // kernel/arch/x86_64/idt.s
 
-Now we will do some parts in asm and then come back to this file. without that context it's all gibbrish.
+Now we will do some parts in asm and then come back to this file. without that context it's all gibberish.
 
 Line: 1-9
 ```nasm
@@ -603,7 +605,7 @@ isr_stub_table:
 %endrep
 ```
 
-Now this is the isr array. It iterates uptill 32 and then store that isr_stub_<x> address. dq is quadword which is enough space to store the address.
+Now this is the isr array. It iterates until 32 and then store that isr_stub_<x> address. dq is quadword which is enough space to store the address.
 
 ### kernel/arch/x86_64/idt.zig
 Coming back to idt.zig
@@ -698,7 +700,7 @@ export fn exception_handler(regis: *Registers) callconv(.c) void {
 }
 ```
 
-This is our exception handler. It checks if the exception_no is less than 32 if so then, it prints the whole stack trace. otherwise hands of the work to interrupt handler.
+This is our exception handler. It checks if the exception_no is less than 32 if so then, it prints the whole stack trace. otherwise hands off to interrupt handler.
 
 Line: 131-139
 ```zig
@@ -712,7 +714,7 @@ fn interrupt_handler(regis: *Registers) void {
     );
 }
 ```
-This would be our interrupt handler. It's a todo for now which we will do when we parse AICP and have executables ready.
+This would be our interrupt handler. It's a todo for now which we will do when we parse ACIP and have executables ready.
 
 ### How to run ?
 
@@ -765,7 +767,7 @@ monitor info registers
 
 <div class="wiki-img-center">
     <img src="assets/gdtTest.png" height="300">
-    <div class="caption"><b>Registers</b> — Registers verifing that gdt worked.</div>
+    <div class="caption"><b>Registers</b> — Registers verifying that gdt worked.</div>
 </div>
 
 As can be seen that Register values are that what we loaded them to be.

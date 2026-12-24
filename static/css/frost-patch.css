@@ -51,6 +51,15 @@ body {
     color: var(--ice);
 }
 
+/* Size modifiers for wiki-img-* containers (override the 250px default) */
+.content .wiki-img-lg   { width: min(450px, 100%); }
+.content .wiki-img-wide { width: min(650px, 100%); }
+.content .wiki-img-full {
+    width: 100%;
+    float: none;
+    margin: 0 0 15px 0;
+}
+
 /* ---------- Sidebar: even spacing + dimmed "coming soon" ---------- */
 .box br {
     display: none;            /* the <br>s were doubling the gaps between links */
@@ -434,5 +443,11 @@ body {
     .thread-pager-prev,
     .thread-pager-next {
         max-width: 100%;
+    }
+
+    .content .wiki-img-lg,
+    .content .wiki-img-wide {
+        float: none;
+        margin: 0 auto 15px;
     }
 }

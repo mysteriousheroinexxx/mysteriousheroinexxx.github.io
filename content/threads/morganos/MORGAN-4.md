@@ -101,7 +101,7 @@ What this mean is in x86_64 the whole memory is treated as linear address for cs
 Now to keep track of where CS starts or DS starts we need a table which keeps track of those segments.That table is known as GDT -- global descriptor table and each entry is called segment descriptor because they describes those segments.
 
 
-<div class="wiki-img-center">
+<div class="wiki-img-center ">
     <img src="assets/memorySegments.png" height="300">
     <div class="caption"><b>Memory Segments</b> — The way it used to be.</div>
 </div>
@@ -110,7 +110,7 @@ While segmentation is not used to enforce isolation and other stuff it's still u
 
 so we gotta have gdt.
 
-<div class="wiki-img-center">
+<div class="wiki-img-center wiki-img-wide">
     <img src="assets/SD.png" height="300">
     <div class="caption"><b>Segment descriptor</b> — The entry of a GDT.</div>
 </div>
@@ -140,8 +140,8 @@ const Gdtr = packed struct(u80) {
 We import `std`, and make a struct which represents segment descriptor, a struct `Gdtr` which represents GDTR.
 
 <div class="wiki-img-center">
-    <img src="assets/SD.png" height="300">
-    <div class="caption"><b>Segment descriptor</b> — The entry of a GDT.</div>
+    <img src="assets/gdtr.png" height="300">
+    <div class="caption"><b>GDTR</b> — GDTR.</div>
 </div>
 
 Now what is GDTR ? GDTR is a register which holds the address to the GDT. It's divided into two parts.

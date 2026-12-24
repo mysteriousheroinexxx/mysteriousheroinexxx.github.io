@@ -92,7 +92,7 @@ Due to some constraints such as addressing a memory larger than the capacity of 
 
 The memory was divided into code segment, data segment, stack segment and extra segment. In cpu they are kept track by the registers cs, ds, ss and es. 
 
-You also have 2 general purpose registers FS and GS in x86_64.
+You also have 2 general purpose segment registers FS and GS in x86_64.
 
 Now, in x86_64 the idea of processes isolation and access like that is work of paging(we will do it in some other blog).
 
@@ -145,7 +145,7 @@ We import `std`, and make a struct which represents segment descriptor, a struct
 </div>
 
 Now what is GDTR ? GDTR is a register which holds the address to the GDT. It's divided into two parts.
-The Linear base part stores the base address and limit part stores the number of GDT entries we have.
+The Linear base part stores the base address and limit part table's size in bytes minus 1.
 
 There can't be zero GDT entry as limit = 0 means that the given address is a GDT entry.
 Since limit is a 16 bit value there can be 8,192 GDT entries.
@@ -358,7 +358,7 @@ The entries of IDT are called interrupt vectors, there can be 256 vectors, anyth
 
 <div class="wiki-img-center wiki-img-wide">
     <img src="assets/ID.png">
-    <div class="caption"><b>TSS</b> — : 64 bits.</div>
+    <div class="caption"><b>Interrupt descirptor</b> — Interrupt descirptor.</div>
 </div>
 
 There can be two types of gate in interrupt descriptor, interrupt gate or trap gate. Interrupt gate clears the IF(interrupt flag) from rlfags. trap gate type interrupts doesn't.
@@ -373,14 +373,14 @@ Line: 1-12
 const std = @import("std");
 const console = @import("console");
 const InterruptDescriptor = packed struct(u128) {
-    isr_low: u16,
-    kernel_cs: u16,
-    ist: u3,
-    reserved1: u5,
-    type_attributes: u8,
-    isr_mid: u16,
-    isr_high: u32,
-    reserved2: u32,
+    isr_low: u16 = 0,
+    kernel_cs: u16 = 0,
+    ist: u3 = 0,
+    reserved1: u5 = 0,
+    type_attributes: u8 = 0,
+    isr_mid: u16 = 0,
+    isr_high: u32 = 0,
+    reserved2: u32 = 0,
 };
 ```
 We import console and std. Define the ID.
@@ -409,12 +409,12 @@ Define a const of maximum idt desc. Define `Idtr`, idtr is like gdtr.
 
 <div class="wiki-img-center ">
     <img src="assets/IDTR.png">
-    <div class="caption"><b>TSS</b> — : 64 bits.</div>
+    <div class="caption"><b>IDTR</b> — : IDTR image.</div>
 </div>
 
 Same base address and size limit.
 
-A boolean array which just shows whichever interrupts we are handling right now.
+A boolean array that records which vectors have a handler installed in the IDT.
 
 IDT is the table.
 
@@ -437,7 +437,7 @@ pub fn initIDT() void {
 }
 ```
 
-We make idtr, for the first 31 vectors we set those IDT up. We using `flush_idt` to load the address of idt in idtr.
+We make idtr, for the 32 vectors we set those IDT up. We using `flush_idt` to load the address of idt in idtr.
 
 Line: 43-56
 ```zig
@@ -619,14 +619,14 @@ const Registers = packed struct(u1408) {
     rsi: u64,
     rdi: u64,
     rbp: u64,
-    r15: u64,
-    r14: u64,
-    r13: u64,
-    r12: u64,
-    r11: u64,
-    r10: u64,
-    r9: u64,
     r8: u64,
+    r9: u64,
+    r10: u64,
+    r11: u64,
+    r12: u64,
+    r13: u64,
+    r14: u64,
+    r15: u64,
     exception_no: u64,
     error_no: u64,
     rip: u64,
